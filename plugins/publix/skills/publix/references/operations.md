@@ -31,9 +31,10 @@
 - Config: `set_env`, `set_domains`, `run_cron_job`
 - Databases: `list_all_databases`, `list_databases`, `explore_database` (tables/collections/keys and rows, read-only), `query_database` (read-only SQL), `create_database`, `update_database`, `delete_database`, `restart_database`, `get_database_logs`, `backup_database`, `list_backups`, `restore_database`
 - GitHub: `github_status`, `connect_github`, `disconnect_github`, `list_repos`, `inspect_repo`, `import_repo`
-- Server: `get_settings`, `update_settings`, `add_apps_domain`, `set_default_apps_domain`, `delete_apps_domain`
-- Routing: `add_proxy`, `update_proxy`, `delete_proxy`, `add_redirect`, `update_redirect`, `delete_redirect`
-- Storage: `add_volume`, `delete_volume`, `set_volume_nfs`, `clear_volume_nfs`; backup targets: `list_backup_targets`, `add_backup_target`, `test_backup_target`, `delete_backup_target`
+- Server: `get_settings`, `update_settings`, `list_apps_domains`, `add_apps_domain`, `set_default_apps_domain`, `delete_apps_domain`
+- External apps (a hostname proxied to a backend publix does not deploy): `list_proxies`, `add_proxy`, `update_proxy`, `delete_proxy`
+- Redirects: `list_redirects`, `add_redirect`, `update_redirect`, `delete_redirect`
+- Storage: `list_volumes`, `add_volume`, `delete_volume`, `set_volume_nfs`, `clear_volume_nfs`; backup targets: `list_backup_targets`, `add_backup_target`, `test_backup_target`, `delete_backup_target`
 
 ## Deploy lifecycle
 

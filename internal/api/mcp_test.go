@@ -7,7 +7,9 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -156,6 +158,37 @@ func TestEveryToolRoutesToARealHandler(t *testing.T) {
 
 // A tool's schema has to describe the arguments the tool actually uses, or a
 // model is guessing at names that will be silently dropped.
+// The other direction: a route added for the dashboard without a tool is a
+// capability agents silently lack.
+func TestEveryDashboardRouteHasATool(t *testing.T) {
+	srv, _ := newTestServer(t)
+
+	// Signing in, the live event stream, health probes, webhooks and the MCP
+	// endpoint itself are plumbing rather than capabilities.
+	skip := regexp.MustCompile(`^[A-Z]+ /api/(auth$|auth/(setup|login|logout)$|events$|health$|webhooks/|mcp$)`)
+	wildcard := regexp.MustCompile(`\{[^}]*\}`)
+
+	covered := map[string]bool{}
+	for _, tool := range srv.mcpTools() {
+		covered[tool.method+" "+wildcard.ReplaceAllString(tool.path, "{}")] = true
+	}
+
+	source, err := os.ReadFile("server.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	routes := regexp.MustCompile(`"((?:GET|POST|PUT|PATCH|DELETE) /api/[^"]*)"`).FindAllStringSubmatch(string(source), -1)
+	if len(routes) == 0 {
+		t.Fatal("found no routes in server.go")
+	}
+	for _, m := range routes {
+		route := wildcard.ReplaceAllString(m[1], "{}")
+		if !skip.MatchString(route) && !covered[route] {
+			t.Errorf("%s has no MCP tool", m[1])
+		}
+	}
+}
+
 func TestToolSchemasCoverTheArgumentsTheyUse(t *testing.T) {
 	srv, _ := newTestServer(t)
 	seen := map[string]bool{}
@@ -451,6 +484,9 @@ func TestProxyRulesThroughMCP(t *testing.T) {
 	})
 	if got := srv.store.Settings().Proxies; len(got) != 1 || got[0].Domain != "legacy.example.com" {
 		t.Fatalf("proxies = %+v", got)
+	}
+	if got := callTool(t, srv, token, "list_proxies", map[string]any{}); !strings.Contains(got, "legacy.example.com") {
+		t.Errorf("list_proxies = %v, want the rule listed", got)
 	}
 
 	callTool(t, srv, token, "update_proxy", map[string]any{

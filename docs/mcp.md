@@ -93,12 +93,16 @@ the two routes offer exactly the same tools.
 `list_repos`, `inspect_repo`, `import_repo`
 
 **Server settings** — `get_settings`, `update_settings`,
-`add_apps_domain`, `set_default_apps_domain`, `delete_apps_domain`
+`list_apps_domains`, `add_apps_domain`, `set_default_apps_domain`,
+`delete_apps_domain`
 
-**Routing** — `add_proxy`, `update_proxy`, `delete_proxy`, `add_redirect`,
-`update_redirect`, `delete_redirect`
+**External apps** (proxy rules) — `list_proxies`, `add_proxy`, `update_proxy`,
+`delete_proxy`
 
-**Storage** — `add_volume`, `delete_volume`, `set_volume_nfs`, `clear_volume_nfs`
+**Redirects** — `list_redirects`, `add_redirect`, `update_redirect`, `delete_redirect`
+
+**Storage** — `list_volumes`, `add_volume`, `delete_volume`, `set_volume_nfs`,
+`clear_volume_nfs`
 
 **Backup targets** — `list_backup_targets`, `add_backup_target`,
 `test_backup_target`, `delete_backup_target`

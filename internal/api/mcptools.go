@@ -616,7 +616,7 @@ func (s *Server) mcpTools() []mcpTool {
 		{
 			name:   "get_settings",
 			title:  "Get server settings",
-			desc:   "The whole server configuration: Docker network, Traefik paths and entry points, the registered apps domains, proxy and redirect rules, shared volumes, and the build and retention limits.",
+			desc:   "The whole server configuration: Docker network, Traefik paths and entry points, the registered apps domains, external apps (proxy rules), redirect rules, shared volumes, and the build and retention limits.",
 			method: http.MethodGet,
 			path:   "/api/settings",
 			hints:  readsOnly(),
@@ -651,6 +651,14 @@ func (s *Server) mcpTools() []mcpTool {
 
 		// --- Apps domains ---------------------------------------------
 
+		{
+			name:   "list_apps_domains",
+			title:  "List apps domains",
+			desc:   "List the registered apps domains, the parent domains projects get generated hostnames under: which one is the default, an example hostname, and the projects using each.",
+			method: http.MethodGet,
+			path:   "/api/apps-domains",
+			hints:  readsOnly(),
+		},
 		{
 			name:   "add_apps_domain",
 			title:  "Register an apps domain",
@@ -690,9 +698,17 @@ func (s *Server) mcpTools() []mcpTool {
 		// --- Proxies and redirects ------------------------------------
 
 		{
+			name:   "list_proxies",
+			title:  "List external apps",
+			desc:   "List the external apps (proxy rules, shown as \"External apps\" in the dashboard): hostnames publix serves from a backend it does not deploy. Each entry has its domain, path, target, the URL it resolves to, and shadowedBy when a project already serves the hostname and the rule is therefore inactive.",
+			method: http.MethodGet,
+			path:   "/api/proxies",
+			hints:  readsOnly(),
+		},
+		{
 			name:   "add_proxy",
-			title:  "Add a proxy rule",
-			desc:   "Serve a hostname from a backend publix does not deploy — something already running on the host or elsewhere on the network. Refused for a hostname a project already serves, because such a rule would never take effect.",
+			title:  "Add an external app (proxy rule)",
+			desc:   "Connect an external app (a proxy rule): serve a hostname from a backend publix does not deploy — something already running on the host or elsewhere on the network. Refused for a hostname a project already serves, because such a rule would never take effect.",
 			method: http.MethodPost,
 			path:   "/api/proxies",
 			schema: schemaOf([]string{"domain", "target"}, map[string]mcp.Property{
@@ -708,8 +724,8 @@ func (s *Server) mcpTools() []mcpTool {
 		},
 		{
 			name:   "update_proxy",
-			title:  "Update a proxy rule",
-			desc:   "Replace an existing proxy rule, found by the hostname it currently serves. The rule is replaced wholesale, so send every field you want it to keep.",
+			title:  "Update an external app (proxy rule)",
+			desc:   "Replace an external app's proxy rule, found by the hostname it currently serves. The rule is replaced wholesale, so send every field you want it to keep.",
 			method: http.MethodPut,
 			path:   "/api/proxies/{domain}",
 			alias:  map[string]string{"newDomain": "domain"},
@@ -727,14 +743,22 @@ func (s *Server) mcpTools() []mcpTool {
 		},
 		{
 			name:   "delete_proxy",
-			title:  "Delete a proxy rule",
-			desc:   "Remove a proxy rule. The hostname stops being served as soon as Traefik reloads.",
+			title:  "Delete an external app (proxy rule)",
+			desc:   "Disconnect an external app by removing its proxy rule. The hostname stops being served as soon as Traefik reloads.",
 			method: http.MethodDelete,
 			path:   "/api/proxies/{domain}",
 			schema: schemaOf([]string{"domain"}, map[string]mcp.Property{
 				"domain": mcpString("The hostname the rule serves."),
 			}),
 			hints: removes(),
+		},
+		{
+			name:   "list_redirects",
+			title:  "List redirect rules",
+			desc:   "List the redirect (forwarding) rules: each source hostname and path, where it resolves to, whether it keeps the path or is permanent, and shadowedBy when a project already serves the hostname and the rule is therefore inactive.",
+			method: http.MethodGet,
+			path:   "/api/redirects",
+			hints:  readsOnly(),
 		},
 		{
 			name:   "add_redirect",
@@ -784,6 +808,14 @@ func (s *Server) mcpTools() []mcpTool {
 
 		// --- Volumes --------------------------------------------------
 
+		{
+			name:   "list_volumes",
+			title:  "List volumes",
+			desc:   "List the registered host directories projects can mount: name, host path, scope, which projects use each, and whether it exists and is writable.",
+			method: http.MethodGet,
+			path:   "/api/volumes",
+			hints:  readsOnly(),
+		},
 		{
 			name:   "add_volume",
 			title:  "Register a volume",

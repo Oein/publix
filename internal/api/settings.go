@@ -850,6 +850,27 @@ func (b proxyBody) toProxy() store.Proxy {
 	}
 }
 
+// handleListProxies reports the external apps: the proxy rules, annotated as
+// the settings view annotates them.
+func (s *Server) handleListProxies(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]any{"proxies": s.settingsView().Proxies})
+}
+
+// The lists below are slices of the settings view, each on its own route so
+// that a client can ask for one thing by name.
+
+func (s *Server) handleListAppsDomains(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]any{"appsDomains": s.settingsView().AppsDomains})
+}
+
+func (s *Server) handleListRedirects(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]any{"redirects": s.settingsView().Redirects})
+}
+
+func (s *Server) handleListVolumes(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]any{"volumes": s.settingsView().Volumes})
+}
+
 // handleAddProxy attaches a hostname to a backend publix does not deploy.
 func (s *Server) handleAddProxy(w http.ResponseWriter, r *http.Request) {
 	var body proxyBody
